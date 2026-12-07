@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Iterator;
 import java.util.List;
+import java.util.NoSuchElementException;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -68,6 +69,28 @@ class BinaryFileFragmentIteratorTest {
         assertNotNull(fragment);
         assertEquals(0, fragment.getPosition());
         assertArrayEquals(new byte[]{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15}, fragment.getData());
+        assertFalse(iter.hasNext());
+        assertThrows(NoSuchElementException.class, iter::next);
+    }
+
+    @Test
+    void testProjectionReflectsEditsOnNewIteration() {
+        BinaryFile file = new BinaryFile(8);
+        file.setByte(1, (byte) 3);
+        var projection = file.fragments(4);
+        DataFragment before = projection.toList().getFirst();
+        file.clearByte(1);
+        file.setByte(7, (byte) 9);
+
+        assertArrayEquals(new byte[]{3}, before.getData());
+        List<DataFragment> after = projection.toList();
+        assertEquals(1, after.size());
+        assertEquals(7, after.getFirst().getPosition());
+        assertArrayEquals(new byte[]{9}, after.getFirst().getData());
+        file.clear();
+        Iterator<DataFragment> empty = projection.iterator();
+        assertFalse(empty.hasNext());
+        assertThrows(NoSuchElementException.class, empty::next);
     }
 
 }

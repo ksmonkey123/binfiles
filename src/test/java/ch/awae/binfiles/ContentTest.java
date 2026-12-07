@@ -2,6 +2,8 @@ package ch.awae.binfiles;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.NoSuchElementException;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class ContentTest {
@@ -64,6 +66,21 @@ class ContentTest {
         content.set(1, (byte) 1);
         content.set(1, (byte) 2);
         assertEquals((byte) 2, content.get(1));
+    }
+
+    @Test
+    void testClearAndUnsetAccess() {
+        Content content = new Content(4);
+        content.set(0, (byte) 0);
+        content.set(3, (byte) 3);
+        content.clear(1, 4);
+        assertTrue(content.isSet(0));
+        assertEquals((byte) 0, content.get(0));
+        assertFalse(content.isSet(3));
+        assertThrows(NoSuchElementException.class, () -> content.get(3));
+        assertEquals(1, content.currentSize());
+        content.clear(0, 1);
+        assertEquals(0, content.currentSize());
     }
 
     @Test

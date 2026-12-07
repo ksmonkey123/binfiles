@@ -6,10 +6,32 @@ import org.mockito.Mockito;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class HexFileReaderTest {
+
+    @Test
+    void testUnsupportedRecordPoisonsReader() throws IOException {
+        try (HexFileReader reader = new HexFileReader(new ByteArrayInputStream(
+                ":00000002FE\n:00000001FF\n".getBytes(StandardCharsets.US_ASCII)))) {
+            assertThrows(HexFileParsingException.class, reader::read);
+            assertThrows(HexFileParsingException.class, reader::read);
+        }
+    }
+
+    @Test
+    void testCloseIsIdempotentAndPreventsReading() throws IOException {
+        HexRecordReader records = Mockito.mock(HexRecordReader.class);
+        HexFileReader reader = new HexFileReader(records);
+        reader.close();
+        reader.close();
+        assertThrows(IOException.class, reader::read);
+        Mockito.verify(records).close();
+        Mockito.verifyNoMoreInteractions(records);
+    }
 
     @Test
     void testReadSimpleFile() throws IOException {

@@ -27,6 +27,8 @@ class DataFragmentTest {
         assertArrayEquals(buffer, data1);
         assertArrayEquals(buffer, data2);
         assertArrayEquals(data1, data2);
+        data1[0] = 99;
+        assertEquals(0, fragment.getData()[0]);
     }
 
     @Test

@@ -55,6 +55,43 @@ class BinaryFileTest {
     }
 
     @Test
+    void testInvalidEditsLeaveFileUnchanged() {
+        BinaryFile file = new BinaryFile(8);
+        file.setByte(7, (byte) 42);
+
+        assertThrows(NullPointerException.class, () -> file.setFragment(null));
+        assertThrows(IndexOutOfBoundsException.class,
+                () -> file.setFragment(new DataFragment(7, new byte[]{5, 6})));
+        assertThrows(IndexOutOfBoundsException.class,
+                () -> file.setFragment(new DataFragment(8, new byte[]{5})));
+        assertThrows(IndexOutOfBoundsException.class, () -> file.clear(-1, 1));
+        assertThrows(IndexOutOfBoundsException.class, () -> file.clear(8, 1));
+        assertThrows(IndexOutOfBoundsException.class, () -> file.clear(1, Integer.MAX_VALUE));
+        assertThrows(IllegalArgumentException.class, () -> file.clear(0, -1));
+        assertThrows(IndexOutOfBoundsException.class, () -> file.setByte(-1, (byte) 1));
+        assertThrows(IndexOutOfBoundsException.class, () -> file.clearByte(8));
+        assertEquals((byte) 42, file.getByte(7));
+        assertEquals(8, file.getCurrentSize());
+    }
+
+    @Test
+    void testClearRangePreservesDataOutsideRange() {
+        BinaryFile file = new BinaryFile(8, new byte[]{1, 2, 3, 4, 5, 6, 7, 8});
+        file.clear(2, 3);
+        assertEquals((byte) 2, file.getByte(1));
+        for (int i = 2; i < 5; i++) {
+            assertNull(file.getByte(i));
+        }
+        assertEquals((byte) 6, file.getByte(5));
+        assertEquals(8, file.getCurrentSize());
+        file.clear(5, 3);
+        assertEquals(2, file.getCurrentSize());
+        file.setByte(7, (byte) 0);
+        assertEquals((byte) 0, file.getByte(7));
+        assertEquals(8, file.getCurrentSize());
+    }
+
+    @Test
     void testEmptyFileCreation() {
         BinaryFile file = new BinaryFile();
         assertEquals(0, file.getCurrentSize());
@@ -99,10 +136,6 @@ class BinaryFileTest {
         assertEquals((byte) 12, constructed.getByte(102));
         assertEquals((byte) 15, constructed.getByte(105));
         assertEquals(106, constructed.getCurrentSize());
-        BinaryFile small = new BinaryFile(8);
-        assertThrows(IndexOutOfBoundsException.class,
-                () -> small.setFragment(new DataFragment(7, new byte[]{1, 2})));
-        assertNull(small.getByte(7));
     }
 
     @Test
