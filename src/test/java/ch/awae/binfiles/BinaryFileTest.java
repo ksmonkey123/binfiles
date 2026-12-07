@@ -12,8 +12,8 @@ class BinaryFileTest {
     @Test
     void testEditingAndClearingBytes() {
         BinaryFile file = new BinaryFile(8);
-        file.addByte(1, (byte) 1);
-        file.addByte(6, (byte) 6);
+        file.setByte(1, (byte) 1);
+        file.setByte(6, (byte) 6);
         file.setByte(1, (byte) 2);
         file.setByte(4, (byte) 4);
         assertEquals((byte) 2, file.getByte(1));
@@ -27,7 +27,7 @@ class BinaryFileTest {
         file.clearByte(6);
         file.clearByte(1);
         assertEquals(0, file.getCurrentSize());
-        file.addByte(1, (byte) 3);
+        file.setByte(1, (byte) 3);
         assertEquals((byte) 3, file.getByte(1));
         assertThrows(IndexOutOfBoundsException.class, () -> file.setByte(8, (byte) 1));
         assertThrows(IndexOutOfBoundsException.class, () -> file.clearByte(-1));
@@ -68,7 +68,7 @@ class BinaryFileTest {
         BinaryFile file = new BinaryFile();
 
         DataFragment fragment = new DataFragment(100, new byte[]{12, 13, 14, 15});
-        file.addFragment(fragment);
+        file.setFragment(fragment);
 
         assertEquals((byte) 12, file.getByte(100));
         assertEquals((byte) 13, file.getByte(101));
@@ -87,12 +87,12 @@ class BinaryFileTest {
 
         DataFragment fragment1 = new DataFragment(100, new byte[]{12, 13, 14, 15});
         DataFragment fragment2 = new DataFragment(102, new byte[]{12, 13, 14, 15});
-        file.addFragment(fragment1);
-        file.addFragment(fragment2);
+        file.setFragment(fragment1);
+        file.setFragment(fragment2);
         assertEquals((byte) 12, file.getByte(102));
         assertEquals((byte) 15, file.getByte(105));
         assertEquals(106, file.getCurrentSize());
-        file.addByte(102, (byte) 42);
+        file.setByte(102, (byte) 42);
         assertEquals((byte) 42, file.getByte(102));
 
         BinaryFile constructed = new BinaryFile(List.of(fragment1, fragment2));
@@ -101,7 +101,7 @@ class BinaryFileTest {
         assertEquals(106, constructed.getCurrentSize());
         BinaryFile small = new BinaryFile(8);
         assertThrows(IndexOutOfBoundsException.class,
-                () -> small.addFragment(new DataFragment(7, new byte[]{1, 2})));
+                () -> small.setFragment(new DataFragment(7, new byte[]{1, 2})));
         assertNull(small.getByte(7));
     }
 
@@ -111,8 +111,8 @@ class BinaryFileTest {
 
         DataFragment fragment1 = new DataFragment(100, new byte[]{12, 13, 14, 15});
         DataFragment fragment2 = new DataFragment(104, new byte[]{22, 23, 24, 25});
-        file.addFragment(fragment1);
-        file.addFragment(fragment2);
+        file.setFragment(fragment1);
+        file.setFragment(fragment2);
 
         assertEquals(108, file.getCurrentSize());
         assertEquals((byte) 12, file.getByte(100));
@@ -134,8 +134,8 @@ class BinaryFileTest {
         assertEquals(108, file.getCurrentSize());
 
         BinaryFile file2 = new BinaryFile();
-        file2.addFragment(fragment2);
-        file2.addFragment(fragment1);
+        file2.setFragment(fragment2);
+        file2.setFragment(fragment1);
 
         for (int i = 0; i < 65536; i++) {
             assertEquals(file.getByte(i), file2.getByte(i), "files must be identical at position " + i);

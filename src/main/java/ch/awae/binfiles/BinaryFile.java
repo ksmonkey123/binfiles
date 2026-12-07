@@ -89,19 +89,6 @@ public class BinaryFile {
     /**
      * Sets a byte, replacing any data already present at the address.
      *
-     * @param address the address of the byte to set
-     * @param value   the value to set
-     * @throws IndexOutOfBoundsException if the address is out of bounds for this file
-     * @deprecated Use {@link #setByte(int, byte)} instead.
-     */
-    @Deprecated(since = "0.2.6", forRemoval = true)
-    public void addByte(int address, byte value) {
-        setByte(address, value);
-    }
-
-    /**
-     * Sets a byte, replacing any data already present at the address.
-     *
      * @param address the address to set
      * @param value   the value to write
      * @throws IndexOutOfBoundsException if the address is out of bounds
@@ -146,18 +133,6 @@ public class BinaryFile {
      */
     public void clear() {
         clear(0, getSizeLimit());
-    }
-
-    /**
-     * Writes a fragment, replacing any data already present in its address range.
-     *
-     * @param fragment the fragment to add to the file. may not be null
-     * @throws IndexOutOfBoundsException if the fragment does not fit into this file.
-     * @deprecated Use {@link #setFragment(DataFragment)} instead.
-     */
-    @Deprecated(since = "0.2.6", forRemoval = true)
-    public void addFragment(@NotNull DataFragment fragment) {
-        setFragment(fragment);
     }
 
     /**

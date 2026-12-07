@@ -55,19 +55,19 @@ class BinaryFileSliceIteratorTest {
         // "block 1" stays empty
         // fill "block 2" completely
         for (int i = 0; i < 64; i++) {
-            file.addByte(64 + i, (byte) i);
+            file.setByte(64 + i, (byte) i);
         }
 
         // fill "block 3" with 3 disjoint sections
         for (int i = 0; i < 32; i++) {
-            file.addByte(128 + i, (byte) i);
+            file.setByte(128 + i, (byte) i);
         }
-        file.addByte(170, (byte) 1);
-        file.addByte(171, (byte) 2);
-        file.addByte(191, (byte) 3);
+        file.setByte(170, (byte) 1);
+        file.setByte(171, (byte) 2);
+        file.setByte(191, (byte) 3);
 
         // fill "block 4" at end only
-        file.addByte(255, (byte) 1);
+        file.setByte(255, (byte) 1);
         return file;
     }
 

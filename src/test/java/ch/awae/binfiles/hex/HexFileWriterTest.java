@@ -17,9 +17,9 @@ class HexFileWriterTest {
     @Test
     void testWrite8() throws IOException {
         BinaryFile file = new BinaryFile();
-        file.addFragment(new DataFragment(0, new byte[]{1, 2, 3, 4, 5, 6, 7, 8}));
-        file.addFragment(new DataFragment(8, new byte[]{1, 2, 3, 4, 5, 6, 7, 8}));
-        file.addFragment(new DataFragment(20, new byte[]{1, 2, 3, 4, 5, 6, 7, 8}));
+        file.setFragment(new DataFragment(0, new byte[]{1, 2, 3, 4, 5, 6, 7, 8}));
+        file.setFragment(new DataFragment(8, new byte[]{1, 2, 3, 4, 5, 6, 7, 8}));
+        file.setFragment(new DataFragment(20, new byte[]{1, 2, 3, 4, 5, 6, 7, 8}));
 
         ByteArrayOutputStream stream = new ByteArrayOutputStream();
         HexFileWriter writer = new HexFileWriter(stream);
@@ -40,9 +40,9 @@ class HexFileWriterTest {
     @Test
     void testWrite16() throws IOException {
         BinaryFile file = new BinaryFile();
-        file.addFragment(new DataFragment(0, new byte[]{1, 2, 3, 4, 5, 6, 7, 8}));
-        file.addFragment(new DataFragment(8, new byte[]{1, 2, 3, 4, 5, 6, 7, 8}));
-        file.addFragment(new DataFragment(20, new byte[]{1, 2, 3, 4, 5, 6, 7, 8}));
+        file.setFragment(new DataFragment(0, new byte[]{1, 2, 3, 4, 5, 6, 7, 8}));
+        file.setFragment(new DataFragment(8, new byte[]{1, 2, 3, 4, 5, 6, 7, 8}));
+        file.setFragment(new DataFragment(20, new byte[]{1, 2, 3, 4, 5, 6, 7, 8}));
 
         ByteArrayOutputStream stream = new ByteArrayOutputStream();
         HexFileWriter writer = new HexFileWriter(stream);
@@ -61,9 +61,9 @@ class HexFileWriterTest {
     @Test
     void testWrite32() throws IOException {
         BinaryFile file = new BinaryFile();
-        file.addFragment(new DataFragment(0, new byte[]{1, 2, 3, 4, 5, 6, 7, 8}));
-        file.addFragment(new DataFragment(8, new byte[]{1, 2, 3, 4, 5, 6, 7, 8}));
-        file.addFragment(new DataFragment(20, new byte[]{1, 2, 3, 4, 5, 6, 7, 8}));
+        file.setFragment(new DataFragment(0, new byte[]{1, 2, 3, 4, 5, 6, 7, 8}));
+        file.setFragment(new DataFragment(8, new byte[]{1, 2, 3, 4, 5, 6, 7, 8}));
+        file.setFragment(new DataFragment(20, new byte[]{1, 2, 3, 4, 5, 6, 7, 8}));
 
         ByteArrayOutputStream stream = new ByteArrayOutputStream();
         HexFileWriter writer = new HexFileWriter(stream);
@@ -82,9 +82,9 @@ class HexFileWriterTest {
     @Test
     void testWrite1() throws IOException {
         BinaryFile file = new BinaryFile();
-        file.addFragment(new DataFragment(0, new byte[]{1, 2, 3, 4, 5, 6, 7, 8}));
-        file.addFragment(new DataFragment(8, new byte[]{1, 2, 3, 4, 5, 6, 7, 8}));
-        file.addFragment(new DataFragment(20, new byte[]{1, 2, 3, 4, 5, 6, 7, 8}));
+        file.setFragment(new DataFragment(0, new byte[]{1, 2, 3, 4, 5, 6, 7, 8}));
+        file.setFragment(new DataFragment(8, new byte[]{1, 2, 3, 4, 5, 6, 7, 8}));
+        file.setFragment(new DataFragment(20, new byte[]{1, 2, 3, 4, 5, 6, 7, 8}));
 
         ByteArrayOutputStream stream = new ByteArrayOutputStream();
         HexFileWriter writer = new HexFileWriter(stream);
@@ -126,9 +126,9 @@ class HexFileWriterTest {
     @ValueSource(ints = {-1, 0, 256, 300})
     void testWriteErrorBadSize(final int size) {
         BinaryFile file = new BinaryFile();
-        file.addFragment(new DataFragment(0, new byte[]{1, 2, 3, 4, 5, 6, 7, 8}));
-        file.addFragment(new DataFragment(8, new byte[]{1, 2, 3, 4, 5, 6, 7, 8}));
-        file.addFragment(new DataFragment(20, new byte[]{1, 2, 3, 4, 5, 6, 7, 8}));
+        file.setFragment(new DataFragment(0, new byte[]{1, 2, 3, 4, 5, 6, 7, 8}));
+        file.setFragment(new DataFragment(8, new byte[]{1, 2, 3, 4, 5, 6, 7, 8}));
+        file.setFragment(new DataFragment(20, new byte[]{1, 2, 3, 4, 5, 6, 7, 8}));
 
         ByteArrayOutputStream stream = new ByteArrayOutputStream();
         HexFileWriter writer = new HexFileWriter(stream);
