@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -159,6 +160,32 @@ class HexRecordReaderTest {
         assertEquals(8, rec.data().length);
         for (int i = 0; i < 8; i++) {
             assertEquals(i + 1, rec.data()[i]);
+        }
+    }
+
+    @Test
+    void testCloseIsIdempotentAndPreventsReads() throws IOException {
+        int[] closes = {0};
+        InputStream stream = new ByteArrayInputStream(new byte[0]) {
+            @Override
+            public void close() {
+                closes[0]++;
+            }
+        };
+        HexRecordReader reader = new HexRecordReader(stream);
+        reader.close();
+        reader.close();
+        assertEquals(1, closes[0]);
+        assertEquals("reader already closed", assertThrows(IOException.class, reader::readNext).getMessage());
+    }
+
+    @Test
+    void testTruncatedRecordsInvalidateReader() throws IOException {
+        for (String input : List.of(":", ":0", ":00", ":00000001")) {
+            try (HexRecordReader reader = new HexRecordReader(new ByteArrayInputStream(input.getBytes(StandardCharsets.US_ASCII)))) {
+                assertEquals("unexpected end of stream", assertThrows(HexRecordParsingException.class, reader::readNext).getMessage());
+                assertEquals("reader invalid due to previous exception", assertThrows(HexRecordParsingException.class, reader::readNext).getMessage());
+            }
         }
     }
 }

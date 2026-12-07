@@ -10,6 +10,29 @@ import static org.junit.jupiter.api.Assertions.*;
 class BinaryFileTest {
 
     @Test
+    void testExtractionRangeValidation() {
+        BinaryFile file = new BinaryFile(8, new byte[]{1, 2});
+
+        assertThrows(IllegalArgumentException.class, () -> file.getFragments(0, 0));
+        assertThrows(IllegalArgumentException.class, () -> file.getSlice(0, -1));
+        assertThrows(IndexOutOfBoundsException.class, () -> file.getFragments(-1, 1));
+        assertThrows(IndexOutOfBoundsException.class, () -> file.getFragments(7, 2));
+        assertThrows(IndexOutOfBoundsException.class, () -> file.getSlice(-1, 1));
+        assertThrows(IndexOutOfBoundsException.class, () -> file.getSlice(7, 2));
+        assertTrue(file.getFragments(7, 1).isEmpty());
+        assertNotNull(file.getSlice(7, 1));
+    }
+
+    @Test
+    void testProjectionStepSizeValidation() {
+        BinaryFile file = new BinaryFile(8);
+        assertThrows(IllegalArgumentException.class, () -> file.fragments(0));
+        assertThrows(IllegalArgumentException.class, () -> file.slices(-1));
+        assertNotNull(file.fragments(1));
+        assertNotNull(file.slices(1));
+    }
+
+    @Test
     void testEditingAndClearingBytes() {
         BinaryFile file = new BinaryFile(8);
         file.setByte(1, (byte) 1);

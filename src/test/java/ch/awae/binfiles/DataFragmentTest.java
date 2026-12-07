@@ -16,6 +16,8 @@ class DataFragmentTest {
         DataFragment fragment = new DataFragment(100, buffer);
 
         assertEquals(100, fragment.getPosition());
+        assertEquals(100, fragment.getLength());
+        assertEquals("DataFragment(position=100, length=100)", fragment.toString());
 
         byte[] data1 = fragment.getData();
         byte[] data2 = fragment.getData();
@@ -46,6 +48,9 @@ class DataFragmentTest {
     @Test
     void testEmptyFragment() {
         assertThrows(IllegalArgumentException.class, () -> new DataFragment(0, new byte[0]));
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> new DataFragment(1, new byte[0]));
+        assertEquals("must contain at least 1 byte of data", exception.getMessage());
     }
 
     @Test

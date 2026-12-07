@@ -8,11 +8,50 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.*;
 
 class HexFileWriterTest {
+
+    @Test
+    void testCustomRecordWriterAndStreamLifecycle() throws IOException {
+        ByteArrayOutputStream stream = spy(new ByteArrayOutputStream());
+        HexFileWriter writer = new HexFileWriter(new HexRecordWriter(stream, "!"));
+        BinaryFile file = new BinaryFile();
+        file.setFragment(new DataFragment(0, new byte[]{1, 2}));
+
+        writer.write(file, 255);
+        writer.flush();
+        verify(stream).flush();
+        writer.close();
+
+        assertEquals(":020000000102FB!:00000001FF!", stream.toString(StandardCharsets.US_ASCII));
+        verify(stream, times(2)).flush();
+        verify(stream).close();
+    }
+
+    @Test
+    void testNullConstructors() {
+        assertThrows(NullPointerException.class, () -> new HexFileWriter((OutputStream) null));
+        assertThrows(NullPointerException.class, () -> new HexFileWriter((HexRecordWriter) null));
+    }
+
+    @Test
+    void testPropagatesRecordWriterFailures() throws IOException {
+        HexRecordWriter records = mock(HexRecordWriter.class);
+        HexFileWriter writer = new HexFileWriter(records);
+        IOException failure = new IOException("failed");
+        doThrow(failure).when(records).flush();
+        doThrow(failure).when(records).close();
+
+        assertSame(failure, assertThrows(IOException.class, writer::flush));
+        assertSame(failure, assertThrows(IOException.class, writer::close));
+    }
 
     @Test
     void testWrite8() throws IOException {
