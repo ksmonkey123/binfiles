@@ -48,7 +48,7 @@ public class BinaryFile {
         this(sizeLimit);
 
         for (int i = 0; i < data.length; i++) {
-            this.addByte(i, data[i]);
+            this.setByte(i, data[i]);
         }
     }
 
@@ -63,9 +63,9 @@ public class BinaryFile {
 
     /**
      * Creates a new file with a size limit of 65,536 bytes and initializes it with the provided fragments.
+     * Later fragments replace earlier data where they overlap.
      *
      * @param fragments the fragments to add
-     * @throws IllegalStateException if any of the fragments are "colliding" with each other.
      */
     public BinaryFile(@NotNull List<@NotNull DataFragment> fragments) {
         this(65536, fragments);
@@ -73,46 +73,111 @@ public class BinaryFile {
 
     /**
      * Creates a new file with a given size limit and initializes it with the provided fragments.
+     * Later fragments replace earlier data where they overlap.
      *
      * @param sizeLimit the max size of the file. must be between 1 and 65,536.
      * @param fragments the fragments to add
-     * @throws IllegalStateException     if any of the fragments are "colliding" with each other.
      * @throws IndexOutOfBoundsException if any fragment does not fit into this file.
      */
     public BinaryFile(int sizeLimit, @NotNull List<@NotNull DataFragment> fragments) {
         this(sizeLimit);
         for (DataFragment fragment : fragments) {
-            this.addFragment(fragment);
+            this.setFragment(fragment);
         }
     }
 
     /**
-     * Puts the data contained in the given fragment into this file.
+     * Sets a byte, replacing any data already present at the address.
      *
      * @param address the address of the byte to set
      * @param value   the value to set
-     * @throws IllegalStateException     if there's already data present for the given address
      * @throws IndexOutOfBoundsException if the address is out of bounds for this file
+     * @deprecated Use {@link #setByte(int, byte)} instead.
      */
+    @Deprecated(since = "0.2.6", forRemoval = true)
     public void addByte(int address, byte value) {
-        this.content.put(address, value);
-        currentSize = Math.max(this.currentSize, address + 1);
+        setByte(address, value);
     }
 
     /**
-     * Puts the data contained in the given fragment into this file.
+     * Sets a byte, replacing any data already present at the address.
+     *
+     * @param address the address to set
+     * @param value   the value to write
+     * @throws IndexOutOfBoundsException if the address is out of bounds
+     * @since 0.2.6
+     */
+    public void setByte(int address, byte value) {
+        this.content.set(address, value);
+        this.currentSize = Math.max(this.currentSize, address + 1);
+    }
+
+    /**
+     * Removes the byte at an address, leaving it unset.
+     *
+     * @param address the address to clear
+     * @throws IndexOutOfBoundsException if the address is out of bounds
+     */
+    public void clearByte(int address) {
+        clear(address, 1);
+    }
+
+    /**
+     * Clears a range of addresses, including any unset addresses in that range.
+     *
+     * @param start  the first address to clear
+     * @param length the number of addresses to clear, must be greater than zero
+     * @throws IllegalArgumentException  if length is not positive
+     * @throws IndexOutOfBoundsException if the range is out of bounds
+     */
+    public void clear(int start, int length) {
+        if (length < 1) {
+            throw new IllegalArgumentException("length must be greater than zero");
+        }
+        if (start < 0 || start >= getSizeLimit() || length > getSizeLimit() - start) {
+            throw new IndexOutOfBoundsException();
+        }
+        this.content.clear(start, start + length);
+        this.currentSize = this.content.currentSize();
+    }
+
+    /**
+     * Clears all data from this file.
+     */
+    public void clear() {
+        clear(0, getSizeLimit());
+    }
+
+    /**
+     * Writes a fragment, replacing any data already present in its address range.
      *
      * @param fragment the fragment to add to the file. may not be null
-     * @throws IllegalStateException     if any data in the fragment collides with data already present in the file.
      * @throws IndexOutOfBoundsException if the fragment does not fit into this file.
+     * @deprecated Use {@link #setFragment(DataFragment)} instead.
      */
+    @Deprecated(since = "0.2.6", forRemoval = true)
     public void addFragment(@NotNull DataFragment fragment) {
-        Objects.requireNonNull(fragment, "fragment must not be null");
-        byte[] data = fragment.getData();
-        int offset = fragment.getPosition();
+        setFragment(fragment);
+    }
 
+    /**
+     * Writes a fragment, replacing any data already present in its address range.
+     * The file is unchanged if the fragment does not fit.
+     *
+     * @param fragment the fragment to write
+     * @throws NullPointerException      if fragment is null
+     * @throws IndexOutOfBoundsException if the fragment does not fit
+     * @since 0.2.6
+     */
+    public void setFragment(@NotNull DataFragment fragment) {
+        Objects.requireNonNull(fragment, "fragment must not be null");
+        int offset = fragment.getPosition();
+        byte[] data = fragment.getData();
+        if (offset >= getSizeLimit() || data.length > getSizeLimit() - offset) {
+            throw new IndexOutOfBoundsException();
+        }
         for (int i = 0; i < data.length; i++) {
-            this.addByte(offset + i, data[i]);
+            setByte(offset + i, data[i]);
         }
     }
 

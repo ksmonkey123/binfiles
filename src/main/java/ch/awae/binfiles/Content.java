@@ -11,7 +11,7 @@ class Content {
     private final byte[] byteValues;
     private final BitSet presenceMarkers;
 
-    public Content(int size) {
+    Content(int size) {
         if (size <= 0 || size > 65536) {
             throw new IllegalArgumentException("size must be between 1 and 65536");
         }
@@ -26,20 +26,26 @@ class Content {
         }
     }
 
-    public boolean isSet(int address) {
+    boolean isSet(int address) {
         validateAddress(address);
         return presenceMarkers.get(address);
     }
 
-    public void put(int address, byte value) {
-        if (isSet(address)) {
-            throw new IllegalStateException("value already present at address " + address);
-        }
+    void set(int address, byte value) {
+        validateAddress(address);
         presenceMarkers.set(address);
         byteValues[address] = value;
     }
 
-    public byte get(int address) {
+    void clear(int start, int end) {
+        presenceMarkers.clear(start, end);
+    }
+
+    int currentSize() {
+        return presenceMarkers.length();
+    }
+
+    byte get(int address) {
         if (isSet(address)) {
             return byteValues[address];
         } else {
@@ -47,7 +53,7 @@ class Content {
         }
     }
 
-    public @Nullable Byte getOrNull(int address) {
+    @Nullable Byte getOrNull(int address) {
         if (isSet(address)) {
             return byteValues[address];
         } else {
@@ -55,7 +61,7 @@ class Content {
         }
     }
 
-    public int getSize() {
+    int getSize() {
         return this.size;
     }
 }

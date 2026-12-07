@@ -10,6 +10,51 @@ import static org.junit.jupiter.api.Assertions.*;
 class BinaryFileTest {
 
     @Test
+    void testEditingAndClearingBytes() {
+        BinaryFile file = new BinaryFile(8);
+        file.addByte(1, (byte) 1);
+        file.addByte(6, (byte) 6);
+        file.setByte(1, (byte) 2);
+        file.setByte(4, (byte) 4);
+        assertEquals((byte) 2, file.getByte(1));
+        assertEquals(7, file.getCurrentSize());
+
+        file.clearByte(4);
+        assertNull(file.getByte(4));
+        assertEquals(7, file.getCurrentSize());
+        file.clearByte(6);
+        assertEquals(2, file.getCurrentSize());
+        file.clearByte(6);
+        file.clearByte(1);
+        assertEquals(0, file.getCurrentSize());
+        file.addByte(1, (byte) 3);
+        assertEquals((byte) 3, file.getByte(1));
+        assertThrows(IndexOutOfBoundsException.class, () -> file.setByte(8, (byte) 1));
+        assertThrows(IndexOutOfBoundsException.class, () -> file.clearByte(-1));
+    }
+
+    @Test
+    void testOverwriteFragmentAndClearRange() {
+        BinaryFile file = new BinaryFile(8, new byte[]{1, 2, 3, 4});
+        file.setFragment(new DataFragment(2, new byte[]{8, 9, 10}));
+        assertEquals((byte) 2, file.getByte(1));
+        assertEquals((byte) 8, file.getByte(2));
+        assertEquals((byte) 10, file.getByte(4));
+        assertEquals(5, file.getCurrentSize());
+        assertThrows(IndexOutOfBoundsException.class,
+                () -> file.setFragment(new DataFragment(7, new byte[]{5, 6})));
+        assertNull(file.getByte(7));
+        file.clear(2, 3);
+        assertEquals(2, file.getCurrentSize());
+        assertNull(file.getByte(2));
+        assertThrows(IndexOutOfBoundsException.class, () -> file.clear(7, 2));
+        assertThrows(IllegalArgumentException.class, () -> file.clear(0, 0));
+        file.clear();
+        assertEquals(0, file.getCurrentSize());
+        assertNull(file.getByte(0));
+    }
+
+    @Test
     void testEmptyFileCreation() {
         BinaryFile file = new BinaryFile();
         assertEquals(0, file.getCurrentSize());
@@ -43,7 +88,21 @@ class BinaryFileTest {
         DataFragment fragment1 = new DataFragment(100, new byte[]{12, 13, 14, 15});
         DataFragment fragment2 = new DataFragment(102, new byte[]{12, 13, 14, 15});
         file.addFragment(fragment1);
-        assertThrows(IllegalStateException.class, () -> file.addFragment(fragment2));
+        file.addFragment(fragment2);
+        assertEquals((byte) 12, file.getByte(102));
+        assertEquals((byte) 15, file.getByte(105));
+        assertEquals(106, file.getCurrentSize());
+        file.addByte(102, (byte) 42);
+        assertEquals((byte) 42, file.getByte(102));
+
+        BinaryFile constructed = new BinaryFile(List.of(fragment1, fragment2));
+        assertEquals((byte) 12, constructed.getByte(102));
+        assertEquals((byte) 15, constructed.getByte(105));
+        assertEquals(106, constructed.getCurrentSize());
+        BinaryFile small = new BinaryFile(8);
+        assertThrows(IndexOutOfBoundsException.class,
+                () -> small.addFragment(new DataFragment(7, new byte[]{1, 2})));
+        assertNull(small.getByte(7));
     }
 
     @Test

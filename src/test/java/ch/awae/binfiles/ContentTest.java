@@ -24,10 +24,10 @@ class ContentTest {
     }
 
     @Test
-    void testPutOutOfBounds() {
+    void testSetOutOfBounds() {
         Content content = new Content(64);
-        assertThrows(IndexOutOfBoundsException.class, () -> content.put(-1, (byte) 1));
-        assertThrows(IndexOutOfBoundsException.class, () -> content.put(64, (byte) 1));
+        assertThrows(IndexOutOfBoundsException.class, () -> content.set(-1, (byte) 1));
+        assertThrows(IndexOutOfBoundsException.class, () -> content.set(64, (byte) 1));
     }
 
     @Test
@@ -35,7 +35,7 @@ class ContentTest {
         for (int i = 0; i < 64; i++) {
             Content content = new Content(64);
 
-            content.put(i, (byte) 1);
+            content.set(i, (byte) 1);
             assertEquals((byte) 1, content.getOrNull(i), "page[" + i + "] must be 1 after write");
             for (int j = 0; j < 64; j++) {
                 if (i == j) continue;
@@ -50,8 +50,8 @@ class ContentTest {
             for (int j = 0; j < 64; j++) {
                 if (i == j) continue;
                 Content content = new Content(64);
-                content.put(i, (byte) 1);
-                content.put(j, (byte) 2);
+                content.set(i, (byte) 1);
+                content.set(j, (byte) 2);
                 assertEquals((byte) 1, content.get(i), "content[" + i + "] must be 1 after write");
                 assertEquals((byte) 2, content.get(j), "content[" + j + "] must be 2 after write");
             }
@@ -59,10 +59,11 @@ class ContentTest {
     }
 
     @Test
-    void testSecondWriteCollides() {
+    void testSecondWriteReplacesValue() {
         Content content = new Content(64);
-        content.put(1, (byte) 1);
-        assertThrows(IllegalStateException.class, () -> content.put(1, (byte) 2));
+        content.set(1, (byte) 1);
+        content.set(1, (byte) 2);
+        assertEquals((byte) 2, content.get(1));
     }
 
     @Test
