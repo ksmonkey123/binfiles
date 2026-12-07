@@ -26,5 +26,15 @@ class DataSliceTest {
         assertThrows(IllegalArgumentException.class, () -> new DataSlice(0, List.of()));
         assertThrows(IllegalArgumentException.class, () -> new DataSlice(-1, List.of((byte) 1)));
         assertThrows(IllegalArgumentException.class, () -> new DataSlice(65535, List.of((byte) 1, (byte) 2)));
+        assertThrows(IllegalArgumentException.class, () -> new DataSlice(65536, List.of((byte) 1)));
+        assertThrows(IllegalArgumentException.class, () -> new DataSlice(Integer.MAX_VALUE, List.of((byte) 1)));
+    }
+
+    @Test
+    void testLastAddressAndFullAddressSpace() {
+        DataSlice last = new DataSlice(65535, List.of((byte) 42));
+        assertEquals(65535, last.getStartAddress());
+        assertEquals((byte) 42, last.getData().getFirst());
+        assertEquals(65536, new DataSlice(0, java.util.Collections.nCopies(65536, null)).getSize());
     }
 }

@@ -43,7 +43,7 @@ public class DataSlice {
         if (this.data.isEmpty()) {
             throw new IllegalArgumentException("data must not be empty");
         }
-        if (this.startAddress < 0 || (this.startAddress + this.data.size() > 65535)) {
+        if (this.startAddress < 0 || this.startAddress >= 65536 || this.data.size() > 65536 - this.startAddress) {
             throw new IllegalArgumentException("data slice does not fit into the 16-bit address range");
         }
 
