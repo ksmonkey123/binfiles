@@ -3,6 +3,7 @@ package ch.awae.binfiles;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Iterator;
+import java.util.NoSuchElementException;
 
 class BinaryFileSliceIterator implements Iterator<DataSlice> {
 
@@ -23,7 +24,7 @@ class BinaryFileSliceIterator implements Iterator<DataSlice> {
     @Override
     public DataSlice next() {
         if (!hasNext()) {
-            return null;
+            throw new NoSuchElementException();
         }
 
         int size = Math.min(stepSize, file.getSizeLimit() - nextStart);

@@ -3,11 +3,14 @@ package ch.awae.binfiles.hex;
 import ch.awae.binfiles.BinaryFile;
 import ch.awae.binfiles.DataFragment;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class HexFileWriterTest {
 
@@ -74,6 +77,63 @@ class HexFileWriterTest {
                 :00000001FF
                 """;
         assertEquals(reference, output);
+    }
+
+    @Test
+    void testWrite1() throws IOException {
+        BinaryFile file = new BinaryFile();
+        file.addFragment(new DataFragment(0, new byte[]{1, 2, 3, 4, 5, 6, 7, 8}));
+        file.addFragment(new DataFragment(8, new byte[]{1, 2, 3, 4, 5, 6, 7, 8}));
+        file.addFragment(new DataFragment(20, new byte[]{1, 2, 3, 4, 5, 6, 7, 8}));
+
+        ByteArrayOutputStream stream = new ByteArrayOutputStream();
+        HexFileWriter writer = new HexFileWriter(stream);
+        writer.write(file, 1);
+
+        String output = stream.toString();
+
+        String reference = """
+                :0100000001FE
+                :0100010002FC
+                :0100020003FA
+                :0100030004F8
+                :0100040005F6
+                :0100050006F4
+                :0100060007F2
+                :0100070008F0
+                :0100080001F6
+                :0100090002F4
+                :01000A0003F2
+                :01000B0004F0
+                :01000C0005EE
+                :01000D0006EC
+                :01000E0007EA
+                :01000F0008E8
+                :0100140001EA
+                :0100150002E8
+                :0100160003E6
+                :0100170004E4
+                :0100180005E2
+                :0100190006E0
+                :01001A0007DE
+                :01001B0008DC
+                :00000001FF
+                """;
+        assertEquals(reference, output);
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {-1, 0, 256, 300})
+    void testWriteErrorBadSize(final int size) {
+        BinaryFile file = new BinaryFile();
+        file.addFragment(new DataFragment(0, new byte[]{1, 2, 3, 4, 5, 6, 7, 8}));
+        file.addFragment(new DataFragment(8, new byte[]{1, 2, 3, 4, 5, 6, 7, 8}));
+        file.addFragment(new DataFragment(20, new byte[]{1, 2, 3, 4, 5, 6, 7, 8}));
+
+        ByteArrayOutputStream stream = new ByteArrayOutputStream();
+        HexFileWriter writer = new HexFileWriter(stream);
+
+        assertThrows(IllegalArgumentException.class, () -> writer.write(file, size));
     }
 
 }

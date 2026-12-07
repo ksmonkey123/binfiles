@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -16,8 +17,8 @@ class HexRecordReaderTest {
     void testStreamProcessing_validSimple() throws IOException {
         List<HexRecord> data = new ArrayList<>();
         try (
-                InputStream stream = this.getClass().getResourceAsStream("/ch/awae/binfiles/hex/valid_simple.hex");
-                HexRecordReader reader = new HexRecordReader(stream)
+                final InputStream stream = this.getClass().getResourceAsStream("/ch/awae/binfiles/hex/valid_simple.hex");
+                HexRecordReader reader = new HexRecordReader(Objects.requireNonNull(stream))
         ) {
             for (int i = 0; i < 5; i++) {
                 HexRecord fragment = reader.readNext();
@@ -55,7 +56,7 @@ class HexRecordReaderTest {
         List<HexRecord> data = new ArrayList<>();
         try (
                 InputStream stream = this.getClass().getResourceAsStream("/ch/awae/binfiles/hex/valid_with_superfluous_data.hex");
-                HexRecordReader reader = new HexRecordReader(stream)
+                HexRecordReader reader = new HexRecordReader(Objects.requireNonNull(stream))
         ) {
             for (int i = 0; i < 5; i++) {
                 HexRecord fragment = reader.readNext();
@@ -92,7 +93,7 @@ class HexRecordReaderTest {
     void testStreamProcessing_invalidChecksum() throws IOException {
         try (
                 InputStream stream = this.getClass().getResourceAsStream("/ch/awae/binfiles/hex/invalid_checksum.hex");
-                HexRecordReader reader = new HexRecordReader(stream)
+                HexRecordReader reader = new HexRecordReader(Objects.requireNonNull(stream))
         ) {
 
             // first element must be ok
@@ -115,7 +116,7 @@ class HexRecordReaderTest {
     void testStreamProcessing_invalidCorrupt() throws IOException {
         try (
                 InputStream stream = this.getClass().getResourceAsStream("/ch/awae/binfiles/hex/invalid_corrupt.hex");
-                HexRecordReader reader = new HexRecordReader(stream)
+                HexRecordReader reader = new HexRecordReader(Objects.requireNonNull(stream))
         ) {
             // first element is corrupt
             assertThrows(HexRecordParsingException.class, reader::readNext);
@@ -130,7 +131,7 @@ class HexRecordReaderTest {
     void testStreamProcessing_IOException() throws IOException {
         try (
                 InputStream stream = this.getClass().getResourceAsStream("/ch/awae/binfiles/hex/valid_simple.hex");
-                HexRecordReader reader = new HexRecordReader(stream)
+                HexRecordReader reader = new HexRecordReader(Objects.requireNonNull(stream))
         ) {
             // read first block
             reader.readNext();
@@ -152,6 +153,7 @@ class HexRecordReaderTest {
         HexRecordReader reader = new HexRecordReader(stream);
         HexRecord rec = reader.readNext();
 
+        assertNotNull(rec);
         assertEquals(0, rec.type());
         assertEquals(0x1234, rec.address());
         assertEquals(8, rec.data().length);
